@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090d16">
+<title>MY MINECRAFT SERVER</title>
+<style>
+:root{--bg:#090d16;--panel:#111a29;--line:#243349;--text:#f4f7fb;--muted:#9aa9bd;--green:#72f2a1;--blue:#7cc8ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#17263b 0%,var(--bg) 58%);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+header{max-width:1050px;margin:auto;padding:24px 22px;display:flex;justify-content:space-between;align-items:center;gap:14px}
+.brand{font-weight:900;letter-spacing:1.5px}.brand span{color:var(--green)}.pill{border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--muted);font-size:13px}
+main{max-width:1050px;margin:30px auto;padding:0 22px 55px}
+.hero{padding:52px 28px;border:1px solid var(--line);border-radius:25px;background:linear-gradient(130deg,rgba(25,43,65,.95),rgba(13,20,33,.95));text-align:center;box-shadow:0 20px 70px #0004}
+.tag{color:var(--green);font-size:12px;font-weight:800;letter-spacing:3px}.hero h1{font-size:clamp(32px,7vw,66px);line-height:1.05;margin:15px 0}.hero p{color:var(--muted);max-width:600px;margin:0 auto 26px}
+.actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}.btn{border:0;border-radius:12px;padding:13px 19px;font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}.primary{background:var(--green);color:#06120a}.secondary{background:#202d42;color:var(--text);border:1px solid #34445c}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-top:18px}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}.card small{color:var(--muted);letter-spacing:1px;font-weight:700}.card h2{margin:8px 0 0;font-size:24px}.statusline{display:flex;align-items:center;gap:9px}.dot{width:10px;height:10px;border-radius:50%;background:#8995a7;display:inline-block}.dot.online{background:var(--green);box-shadow:0 0 13px #72f2a177}.dot.offline{background:#ff7272}
+section{margin-top:28px}.section-title{font-size:22px;margin:0 0 12px}.info{color:var(--muted)}.iprow{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#0b111c;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:12px}.iprow code{overflow-wrap:anywhere;color:var(--blue)}footer{text-align:center;color:#738198;padding:25px;font-size:13px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.hero{padding:38px 18px}header{padding:18px}}
+</style>
+</head>
+<body>
+<header><div class="brand">BLOCK<span>ZONE</span></div><div class="pill">MINECRAFT COMMUNITY</div></header>
+<main>
+<div class="hero">
+<div class="tag">YOUR WORLD. YOUR ADVENTURE.</div>
+<h1>WELCOME TO<br>VORTEX SMP</h1>
+<p>Explore, build, survive, and play with your friends. Join our Minecraft world!</p>
+<div class="actions">
+<button class="btn primary" id="copyTop">COPY SERVER IP</button>
+<a class="btn secondary" href="#server">SERVER INFO</a>
+</div>
+</div>
+<div class="grid" id="server">
+<div class="card"><small>SERVER STATUS</small><h2 class="statusline"><span class="dot" id="dot"></span><span id="status">Checking...</span></h2></div>
+<div class="card"><small>PLAYERS ONLINE</small><h2 id="players">-- / --</h2></div>
+<div class="card"><small>GAME VERSION</small><h2 id="version">--</h2></div>
+</div>
+<section class="card">
+<h2 class="section-title">Join the server</h2>
+<p class="info">Copy the address below, open Minecraft, choose Multiplayer, then Add Server.</p>
+<div class="iprow"><code id="address">priya.aternos.me:19845</code><button class="btn secondary" id="copy">COPY</button></div>
+<p class="info" id="feedback" aria-live="polite"></p>
+</section>
+<section class="card">
+<h2 class="section-title">Server rules</h2>
+<ul class="info"><li>Be respectful to every player.</li><li>No griefing or stealing (unless the server rules allow it).</li><li>Do not use cheats or exploits.</li><li>Have fun and help keep the community friendly.</li></ul>
+</section>
+</main>
+<footer>Unofficial community website · Not affiliated with Mojang or Aternos</footer>
+<script>
+/* CUSTOMIZE THESE TWO VALUES */
+const SERVER_ADDRESS = "priya.aternos.me:19845";
+const SERVER_NAME = "Vortex SMP";
+document.title = SERVER_NAME + " | Minecraft Server";
+document.querySelector(".brand").innerHTML = SERVER_NAME.toUpperCase().replace("ZONE", '<span>ZONE</span>');
+document.querySelector(".hero h1").innerHTML = "WELCOME TO<br>" + SERVER_NAME.toUpperCase();
+document.getElementById("address").textContent = SERVER_ADDRESS;
+async function refreshStatus(){
+  const status=document.getElementById("status"), dot=document.getElementById("dot");
+  if(!SERVER_ADDRESS || SERVER_ADDRESS.includes("priya.aternos.me:19845")){
+    status.textContent="Add your server IP"; return;
+  }
+  try{
+    const r=await fetch("https://api.mcsrvstat.us/3/"+encodeURIComponent(SERVER_ADDRESS));
+    const d=await r.json();
+    if(d.online){
+      status.textContent="Online";dot.className="dot online";
+      document.getElementById("players").textContent=(d.players?.online ?? 0)+" / "+(d.players?.max ?? "?");
+      document.getElementById("version").textContent=d.version||"Online";
+    }else{
+      status.textContent="Offline";dot.className="dot offline";
+      document.getElementById("players").textContent="0 / --";
+      document.getElementById("version").textContent="--";
+    }
+  }catch(e){status.textContent="Status unavailable";}
+}
+async function copyAddress(){
+  const feedback=document.getElementById("feedback");
+  if(!SERVER_ADDRESS || SERVER_ADDRESS.includes("priya.aternos.me:19845")){feedback.textContent="First add your server address in the website code.";return;}
+  try{await navigator.clipboard.writeText(SERVER_ADDRESS);feedback.textContent="Server IP copied!";}catch(e){feedback.textContent="Copy this address: "+SERVER_ADDRESS;}
+}
+document.getElementById("copy").addEventListener("click",copyAddress);
+document.getElementById("copyTop").addEventListener("click",copyAddress);
+refreshStatus();setInterval(refreshStatus,60000);
+</script>
+
+const SERVER_IP = "priya.aternos.me:19845";
+
+async function updateServerStatus() {
+    try {
+        const response = await fetch(
+            `https://api.mcsrvstat.us/3/${SERVER_IP}`
+        );
+
+        const data = await response.json();
+
+        document.getElementById("status").textContent =
+            data.online ? "ONLINE 🟢" : "OFFLINE 🔴";
+
+        document.getElementById("players").textContent =
+            data.online
+                ? `${data.players.online} / ${data.players.max}`
+                : "0 / --";
+
+    } catch (error) {
+        document.getElementById("status").textContent =
+            "STATUS UNAVAILABLE";
+    }
+}
+
+updateServerStatus();
+setInterval(updateServerStatus, 60000);
+
+</body>
+</html>
